@@ -1,11 +1,13 @@
+
 services:
   smartshop:
-    build: .
+    build: ./SmartShop_AI
     container_name: smartshop-ai
     ports:
       - "8000:8000"
     volumes:
       - smartshop_data:/data
     restart: unless-stopped
+
 volumes:
   smartshop_data:

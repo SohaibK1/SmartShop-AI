@@ -1,0 +1,12 @@
+INFO:     127.0.0.1:51410 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51415 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51415 - "GET /static/style.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51414 - "GET /static/app.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51414 - "GET /api/products?q=&category=All HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51414 - "GET /static/images/Wireless%20headphones.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51415 - "GET /static/images/smart%20watch.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51426 - "GET /static/images/bluetooth%20speaker.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51428 - "GET /static/images/travel%20mug.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51427 - "GET /static/images/desk%20lamp.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51425 - "GET /static/images/everyday%20backpack.jpg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51414 - "GET /favicon.ico HTTP/1.1" 404 Not Found

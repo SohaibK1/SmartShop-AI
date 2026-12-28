@@ -6,6 +6,7 @@ from fastapi.templating import Jinja2Templates
 from pathlib import Path
 import sqlite3
 import os
+from urllib.parse import quote
 
 # ==========================================
 # APPLICATION CONFIGURATION
@@ -192,7 +193,7 @@ def get_products(
             "description": p[4],
             "emoji": p[5],
             "image": (
-                f"/static/images/{p[6]}"
+                f"/static/images/{quote(p[6], safe='')}"
                 if p[6]
                 else None
             )

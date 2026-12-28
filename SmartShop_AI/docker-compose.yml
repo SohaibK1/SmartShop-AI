@@ -1,4 +1,3 @@
-
 services:
   smartshop:
     build: .
@@ -8,6 +7,5 @@ services:
     volumes:
       - smartshop_data:/data
     restart: unless-stopped
-
 volumes:
   smartshop_data:
