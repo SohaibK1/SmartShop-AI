@@ -2,7 +2,6 @@
 import streamlit as st
 import sqlite3
 from pathlib import Path
-from datetime import datetime
 
 # ==========================================
 # CONFIGURATION
@@ -14,7 +13,7 @@ DATA_DIR = BASE / "data"
 DB_PATH = DATA_DIR / "smartshop.db"
 
 st.set_page_config(
-    page_title="SmartShop AI | Online Shopping",
+    page_title="SmartShop AI",
     page_icon="🛍️",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -83,6 +82,7 @@ PRODUCTS = [
 
 def get_connection():
     con = sqlite3.connect(DB_PATH)
+
     con.execute("""
         CREATE TABLE IF NOT EXISTS orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,6 +92,7 @@ def get_connection():
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
     con.execute("""
         CREATE TABLE IF NOT EXISTS tickets (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -103,6 +104,7 @@ def get_connection():
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
     con.commit()
     return con
 
@@ -120,6 +122,9 @@ if "chat" not in st.session_state:
 if "page_nav" not in st.session_state:
     st.session_state.page_nav = "Home"
 
+if "shop_category" not in st.session_state:
+    st.session_state.shop_category = "All"
+
 
 def navigate(page):
     st.session_state.page_nav = page
@@ -135,18 +140,19 @@ def money(amount):
 
 
 def product_image(product):
-    path = IMAGE_DIR / product["image"]
-    if path.exists():
-        st.image(str(path), use_container_width=True)
-    else:
-        st.markdown(
-            '<div class="image-placeholder">🛍️<br>Product Image</div>',
-            unsafe_allow_html=True
+    image_path = IMAGE_DIR / product["image"]
+
+    if image_path.exists():
+        st.image(
+            str(image_path),
+            use_container_width=True
         )
+    else:
+        st.warning("Product image not found.")
 
 
 # ==========================================
-# CUSTOM DESIGN
+# CUSTOM CSS
 # ==========================================
 
 st.markdown("""
@@ -164,10 +170,12 @@ html, body, [class*="css"] {
 }
 
 .block-container {
+    max-width: 1450px;
     padding-top: 2rem;
     padding-bottom: 3rem;
-    max-width: 1450px;
 }
+
+/* SIDEBAR */
 
 [data-testid="stSidebar"] {
     background: #111c35;
@@ -178,45 +186,36 @@ html, body, [class*="css"] {
     color: #f1f5ff;
 }
 
+.brand-title {
+    font-size: 25px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 3px;
+}
+
+.brand-subtitle {
+    color: #a9b9d5;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.sidebar-label {
+    color: #91a8ce;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin: 25px 0 12px;
+}
+
 [data-testid="stSidebar"] [data-testid="stRadio"] label {
     background: #1b2947;
     border-radius: 10px;
     padding: 10px 13px;
     margin-bottom: 7px;
-    transition: 0.2s;
 }
 
 [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
     background: #29416d;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] label p {
-    font-weight: 600;
-}
-
-[data-testid="stSidebar"] [data-testid="stRadio"] > div {
-    gap: 5px;
-}
-
-.brand-title {
-    color: white;
-    font-size: 25px;
-    font-weight: 800;
-    margin-bottom: 2px;
-}
-
-.brand-subtitle {
-    color: #a9b9d5;
-    font-size: 12px;
-    margin-bottom: 30px;
-}
-
-.sidebar-label {
-    color: #8fa5ca;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin: 20px 0 12px 5px;
 }
 
 .sidebar-note {
@@ -225,23 +224,47 @@ html, body, [class*="css"] {
     border-radius: 12px;
     color: #d7e3fa;
     font-size: 13px;
-    margin-top: 30px;
-    line-height: 1.6;
+    line-height: 1.7;
 }
+
+/* HEADINGS */
+
+.section-title {
+    font-size: 27px;
+    font-weight: 800;
+    color: #172b50;
+    margin-top: 20px;
+    margin-bottom: 5px;
+}
+
+.section-subtitle {
+    color: #75829a;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+/* HERO */
 
 .hero {
     background: linear-gradient(115deg, #101d3b, #234e91, #3279ca);
     border-radius: 22px;
-    padding: 45px 42px;
+    padding: 48px 42px;
     color: white;
-    margin-bottom: 25px;
+    margin-bottom: 28px;
+}
+
+.hero-tag {
+    color: #b9d9ff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
 }
 
 .hero h1 {
-    font-size: 42px;
-    font-weight: 800;
     color: white;
-    margin-bottom: 12px;
+    font-size: 43px;
+    font-weight: 800;
+    margin: 15px 0;
 }
 
 .hero p {
@@ -250,42 +273,20 @@ html, body, [class*="css"] {
     line-height: 1.7;
 }
 
-.hero-tag {
-    color: #b9d9ff;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin-bottom: 15px;
+/* PRODUCT IMAGES */
+
+[data-testid="stImage"] {
+    width: 100%;
 }
 
-.section-title {
-    font-size: 25px;
-    font-weight: 800;
-    color: #172b50;
-    margin-top: 24px;
-    margin-bottom: 5px;
+[data-testid="stImage"] img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
 }
 
-.section-subtitle {
-    color: #75829a;
-    font-size: 14px;
-    margin-bottom: 20px;
-}
-
-.product-card {
-    background: white;
-    border: 1px solid #e6ebf3;
-    border-radius: 16px;
-    padding: 17px;
-    margin-bottom: 15px;
-    box-shadow: 0 5px 18px rgba(26, 45, 80, 0.045);
-}
-
-.product-card h3 {
-    color: #172b50;
-    font-size: 17px;
-    margin: 12px 0 5px 0;
-}
+/* PRODUCT TEXT */
 
 .product-category {
     display: inline-block;
@@ -295,44 +296,69 @@ html, body, [class*="css"] {
     border-radius: 20px;
     font-size: 11px;
     font-weight: 700;
+    margin-top: 10px;
 }
 
 .product-description {
     color: #77839a;
     font-size: 13px;
-    min-height: 40px;
-    line-height: 1.5;
+    line-height: 1.6;
+    min-height: 42px;
+    margin-top: 5px;
 }
 
 .product-price {
     color: #205ba8;
     font-size: 20px;
     font-weight: 800;
-    margin: 10px 0;
+    margin: 12px 0;
+    min-height: 30px;
 }
 
-.image-placeholder {
-    background: #eaf0fa;
-    color: #54719e;
-    height: 180px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 30px;
+/* PRODUCT ROWS */
+
+[data-testid="column"] {
+    min-width: 0;
 }
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: white;
+    border-radius: 15px;
+    border-color: #e3eaf4;
+}
+
+/* BUTTONS */
+
+.stButton > button {
+    border-radius: 9px;
+    font-weight: 600;
+    min-height: 42px;
+    transition: 0.2s;
+}
+
+.stButton > button[kind="primary"] {
+    background: #2467b7;
+    border-color: #2467b7;
+    color: white;
+}
+
+.stButton > button:hover {
+    border-color: #2467b7;
+    color: #2467b7;
+}
+
+/* OTHER CARDS */
 
 .metric-card {
     background: white;
     border: 1px solid #e5eaf2;
-    padding: 20px;
+    padding: 22px;
     border-radius: 15px;
     text-align: center;
 }
 
 .metric-number {
-    font-size: 25px;
+    font-size: 27px;
     font-weight: 800;
     color: #225da9;
 }
@@ -350,48 +376,24 @@ html, body, [class*="css"] {
     margin-bottom: 15px;
 }
 
+/* CHAT */
+
 .chat-intro {
     background: linear-gradient(110deg, #14284c, #2865ad);
-    color: white;
-    padding: 23px;
+    padding: 25px;
     border-radius: 16px;
     margin-bottom: 22px;
 }
 
 .chat-intro h3 {
     color: white;
-    margin: 0 0 7px 0;
 }
 
 .chat-intro p {
     color: #dceaff;
-    margin: 0;
 }
 
-.footer {
-    text-align: center;
-    color: #8792a7;
-    font-size: 12px;
-    padding: 30px 0 10px 0;
-}
-
-.stButton > button {
-    border-radius: 9px;
-    font-weight: 600;
-    border: 1px solid #d9e2ef;
-    transition: 0.2s;
-}
-
-.stButton > button[kind="primary"] {
-    background: #2467b7;
-    border-color: #2467b7;
-    color: white;
-}
-
-.stButton > button:hover {
-    border-color: #2467b7;
-    color: #2467b7;
-}
+/* FORMS */
 
 [data-testid="stForm"] {
     background: white;
@@ -400,33 +402,82 @@ html, body, [class*="css"] {
     padding: 22px;
 }
 
-[data-testid="stChatMessage"] {
-    background: white;
-    border: 1px solid #e7edf5;
-    border-radius: 14px;
-    padding: 12px;
-}
+/* FOOTER */
 
-[data-testid="stImage"] img {
-    border-radius: 12px;
-    object-fit: cover;
+.footer {
+    text-align: center;
+    color: #8792a7;
+    font-size: 12px;
+    padding: 30px 0 10px;
 }
 
 hr {
     border-color: #e4eaf2;
 }
 
+/* MOBILE */
+
 @media(max-width: 768px) {
     .hero {
         padding: 28px 22px;
     }
+
     .hero h1 {
         font-size: 30px;
+    }
+
+    [data-testid="stImage"] img {
+        height: 180px;
     }
 }
 
 </style>
 """, unsafe_allow_html=True)
+
+
+# ==========================================
+# REUSABLE PRODUCT CARD
+# ==========================================
+
+def display_product_card(product, prefix):
+
+    with st.container(border=True):
+
+        product_image(product)
+
+        st.markdown(
+            f'<span class="product-category">{product["category"]}</span>',
+            unsafe_allow_html=True
+        )
+
+        st.markdown(f"### {product['name']}")
+
+        st.markdown(
+            f'<div class="product-description">{product["description"]}</div>',
+            unsafe_allow_html=True
+        )
+
+        st.markdown(
+            f'<div class="product-price">{money(product["price"])}</div>',
+            unsafe_allow_html=True
+        )
+
+        quantity = st.number_input(
+            "Quantity",
+            min_value=1,
+            max_value=20,
+            value=1,
+            key=f"{prefix}_quantity_{product['id']}"
+        )
+
+        if st.button(
+            "🛒 Add to Cart",
+            key=f"{prefix}_add_{product['id']}",
+            use_container_width=True,
+            type="primary"
+        ):
+            add_to_cart(product["id"], quantity)
+            st.success("Added to cart!")
 
 
 # ==========================================
@@ -454,11 +505,11 @@ with st.sidebar:
         "Navigation",
         ["Home", "Shop", "AI Assistant", "My Cart", "Support"],
         format_func=lambda x: {
-            "Home": "🏠   Home",
-            "Shop": "🛍️   Shop",
-            "AI Assistant": "🤖   AI Assistant",
-            "My Cart": f"🛒   My Cart ({sum(st.session_state.cart.values())})",
-            "Support": "💬   Support"
+            "Home": "🏠  Home",
+            "Shop": "🛍️  Shop",
+            "AI Assistant": "🤖  AI Assistant",
+            "My Cart": f"🛒  My Cart ({sum(st.session_state.cart.values())})",
+            "Support": "💬  Support"
         }[x],
         key="page_nav",
         label_visibility="collapsed"
@@ -494,13 +545,13 @@ with st.sidebar:
         st.rerun()
 
     st.markdown(
-        '<div style="color:#8fa5ca;font-size:11px;margin-top:35px;">© 2026 SMARTSHOP AI</div>',
+        '<div style="color:#91a8ce;font-size:11px;margin-top:35px;">© 2026 SMARTSHOP AI</div>',
         unsafe_allow_html=True
     )
 
 
 # ==========================================
-# PAGE: HOME
+# HOME PAGE
 # ==========================================
 
 if page == "Home":
@@ -542,10 +593,15 @@ if page == "Home":
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown('<div class="section-title">Explore Our Store</div>',
-                unsafe_allow_html=True)
-    st.markdown('<div class="section-subtitle">Find products for your everyday needs.</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">Explore Our Store</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="section-subtitle">Find products for your everyday needs.</div>',
+        unsafe_allow_html=True
+    )
 
     categories = st.columns(3)
 
@@ -556,42 +612,41 @@ if page == "Home":
     ]
 
     for col, (emoji, name, desc) in zip(categories, category_info):
+
         with col:
             with st.container(border=True):
+
                 st.markdown(f"## {emoji} {name}")
                 st.caption(desc)
-                if st.button("Explore category", key=f"home_{name}",
-                             use_container_width=True):
-                    st.session_state["shop_category"] = name
+
+                if st.button(
+                    "Explore Category",
+                    key=f"home_{name}",
+                    use_container_width=True
+                ):
+                    st.session_state.shop_category = name
                     navigate("Shop")
                     st.rerun()
 
-    st.markdown('<div class="section-title">Featured Products</div>',
-                unsafe_allow_html=True)
-    st.markdown('<div class="section-subtitle">Popular picks from our store.</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">Featured Products</div>',
+        unsafe_allow_html=True
+    )
 
-    cols = st.columns(3)
+    st.markdown(
+        '<div class="section-subtitle">Popular picks from our store.</div>',
+        unsafe_allow_html=True
+    )
 
-    for i, product in enumerate(PRODUCTS[:3]):
-        with cols[i]:
-            with st.container(border=True):
-                product_image(product)
-                st.markdown(
-                    f'<span class="product-category">{product["category"]}</span>',
-                    unsafe_allow_html=True
-                )
-                st.markdown(f"### {product['name']}")
-                st.markdown(
-                    f'<div class="product-price">{money(product["price"])}</div>',
-                    unsafe_allow_html=True
-                )
-                st.caption(product["description"])
+    # Three products per row
+    for start in range(0, 3, 3):
 
-                if st.button("🛒 Add to Cart", key=f"home_add_{product['id']}",
-                             use_container_width=True, type="primary"):
-                    add_to_cart(product["id"])
-                    st.success("Added to cart!")
+        cols = st.columns(3, gap="medium")
+
+        for col, product in zip(cols, PRODUCTS[start:start + 3]):
+
+            with col:
+                display_product_card(product, "home")
 
     st.markdown("""
     <div class="info-panel">
@@ -607,102 +662,99 @@ if page == "Home":
 
 
 # ==========================================
-# PAGE: SHOP
+# SHOP PAGE
 # ==========================================
 
 elif page == "Shop":
 
-    st.markdown('<div class="section-title">Discover Our Products</div>',
-                unsafe_allow_html=True)
-    st.markdown('<div class="section-subtitle">Browse, search and find what you need.</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">Discover Our Products</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="section-subtitle">Browse, search and find what you need.</div>',
+        unsafe_allow_html=True
+    )
 
     col1, col2 = st.columns([2, 1])
 
     with col1:
         search = st.text_input(
-            "Search products",
-            placeholder="🔍 Search headphones, watches, bags..."
+            "Search Products",
+            placeholder="Search headphones, watches, bags..."
         )
 
     with col2:
-        category_options = ["All", "Electronics", "Accessories", "Home"]
-        default_category = st.session_state.get("shop_category", "All")
 
-        if default_category not in category_options:
-            default_category = "All"
+        options = ["All", "Electronics", "Accessories", "Home"]
+
+        selected = st.session_state.shop_category
+
+        if selected not in options:
+            selected = "All"
 
         category = st.selectbox(
-            "Product category",
-            category_options,
-            index=category_options.index(default_category)
+            "Product Category",
+            options,
+            index=options.index(selected)
         )
 
+        st.session_state.shop_category = category
+
     sort = st.selectbox(
-        "Sort products",
-        ["Default", "Price: Low to High", "Price: High to Low", "Name: A to Z"]
+        "Sort Products",
+        [
+            "Default",
+            "Price: Low to High",
+            "Price: High to Low",
+            "Name: A to Z"
+        ]
     )
 
     filtered = [
         p for p in PRODUCTS
-        if search.lower() in p["name"].lower()
-        or search.lower() in p["description"].lower()
-        if category == "All" or p["category"] == category
+        if (
+            search.lower() in p["name"].lower()
+            or search.lower() in p["description"].lower()
+        )
+        and (
+            category == "All"
+            or p["category"] == category
+        )
     ]
 
     if sort == "Price: Low to High":
         filtered.sort(key=lambda p: p["price"])
+
     elif sort == "Price: High to Low":
         filtered.sort(key=lambda p: p["price"], reverse=True)
+
     elif sort == "Name: A to Z":
         filtered.sort(key=lambda p: p["name"])
 
     st.caption(f"Showing {len(filtered)} product(s)")
 
     if not filtered:
+
         st.warning("No products found. Try another search.")
+
     else:
-        cols = st.columns(3)
 
-        for i, product in enumerate(filtered):
-            with cols[i % 3]:
-                with st.container(border=True):
+        # IMPORTANT: Start a new row after every three products.
+        for start in range(0, len(filtered), 3):
 
-                    product_image(product)
+            row_products = filtered[start:start + 3]
+            cols = st.columns(3, gap="medium")
 
-                    st.markdown(
-                        f'<span class="product-category">{product["category"]}</span>',
-                        unsafe_allow_html=True
-                    )
+            for col, product in zip(cols, row_products):
 
-                    st.markdown(f"### {product['name']}")
-                    st.caption(product["description"])
-
-                    st.markdown(
-                        f'<div class="product-price">{money(product["price"])}</div>',
-                        unsafe_allow_html=True
-                    )
-
-                    quantity = st.number_input(
-                        "Quantity",
-                        min_value=1,
-                        max_value=20,
-                        value=1,
-                        key=f"shop_qty_{product['id']}"
-                    )
-
-                    if st.button(
-                        "🛒 Add to Cart",
-                        key=f"shop_add_{product['id']}",
-                        use_container_width=True,
-                        type="primary"
-                    ):
-                        add_to_cart(product["id"], quantity)
-                        st.success("Product added to your cart!")
+                with col:
+                    display_product_card(product, "shop")
 
 
 # ==========================================
-# PAGE: AI ASSISTANT
+# AI ASSISTANT PAGE
 # ==========================================
 
 elif page == "AI Assistant":
@@ -716,8 +768,9 @@ elif page == "AI Assistant":
     """, unsafe_allow_html=True)
 
     with st.container(border=True):
-        st.markdown("### 💡 What can I help you with?")
-        st.caption("Try asking one of these questions.")
+
+        st.markdown("### 💡 Suggested Questions")
+        st.caption("Select a question to start a conversation.")
 
         suggestions = [
             "Recommend a product",
@@ -729,29 +782,39 @@ elif page == "AI Assistant":
         suggestion_cols = st.columns(2)
 
         for i, suggestion in enumerate(suggestions):
+
             with suggestion_cols[i % 2]:
-                if st.button(suggestion, key=f"suggestion_{i}",
-                             use_container_width=True):
+
+                if st.button(
+                    suggestion,
+                    key=f"suggestion_{i}",
+                    use_container_width=True
+                ):
                     st.session_state.chat.append(("user", suggestion))
                     st.rerun()
 
     for role, message in st.session_state.chat:
+
         with st.chat_message(role):
             st.write(message)
 
     prompt = st.chat_input("Ask SmartShop AI something...")
 
     if prompt:
+
         st.session_state.chat.append(("user", prompt))
+
         msg = prompt.lower()
 
         if "return" in msg or "refund" in msg:
+
             answer = (
                 "Our return window is 14 days from delivery. "
                 "Please submit a support ticket with your order details."
             )
 
         elif "order" in msg or "track" in msg or "delivery" in msg:
+
             answer = (
                 "For order assistance, please submit a support "
                 "ticket under Order & Delivery."
@@ -760,36 +823,44 @@ elif page == "AI Assistant":
         elif any(word in msg for word in [
             "recommend", "suggest", "headphone"
         ]):
+
             answer = (
                 "I recommend our Wireless Headphones for PKR 7,999 "
                 "or Bluetooth Speaker for PKR 3,999. "
-                "You can explore both in our Shop."
+                "Explore both in our Shop."
             )
 
         elif "watch" in msg:
+
             answer = "Our Smart Watch is available for PKR 11,999."
 
         elif "backpack" in msg or "bag" in msg:
+
             answer = "Our Everyday Backpack is available for PKR 4,499."
 
         elif "speaker" in msg:
+
             answer = "Our Bluetooth Speaker is available for PKR 3,999."
 
         elif "lamp" in msg:
+
             answer = "Our Desk Lamp is available for PKR 2,700."
 
         elif "mug" in msg:
+
             answer = "Our Travel Mug is available for PKR 1,875."
 
         elif any(word in msg for word in [
             "price", "product", "catalog"
         ]):
+
             answer = (
                 "Visit the Shop section to explore products, "
                 "search and filter by category."
             )
 
         else:
+
             answer = (
                 "Welcome to SmartShop! I can help you with products, "
                 "recommendations, orders, delivery, returns and refunds. "
@@ -800,27 +871,35 @@ elif page == "AI Assistant":
         st.rerun()
 
     if st.session_state.chat:
-        if st.button("Clear conversation"):
+
+        if st.button("Clear Conversation"):
             st.session_state.chat = []
             st.rerun()
 
 
 # ==========================================
-# PAGE: MY CART
+# MY CART PAGE
 # ==========================================
 
 elif page == "My Cart":
 
-    st.markdown('<div class="section-title">🛒 My Shopping Cart</div>',
-                unsafe_allow_html=True)
-    st.markdown('<div class="section-subtitle">Review your selected products and order details.</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">🛒 My Shopping Cart</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="section-subtitle">Review your selected products and order details.</div>',
+        unsafe_allow_html=True
+    )
 
     if not st.session_state.cart:
 
         with st.container(border=True):
+
             st.markdown("## 🛍️ Your cart is empty")
             st.write("You haven't added any products yet.")
+
             if st.button("Explore Products", type="primary"):
                 navigate("Shop")
                 st.rerun()
@@ -834,7 +913,7 @@ elif page == "My Cart":
 
         with left:
 
-            st.markdown("### Your selected items")
+            st.markdown("### Your Selected Items")
 
             for product_id, quantity in list(st.session_state.cart.items()):
 
@@ -853,6 +932,7 @@ elif page == "My Cart":
                         product_image(product)
 
                     with detail_col:
+
                         st.markdown(f"### {product['name']}")
                         st.caption(product["category"])
                         st.write(f"Unit price: {money(product['price'])}")
@@ -870,7 +950,7 @@ elif page == "My Cart":
                             st.rerun()
 
                         if st.button(
-                            "Remove item",
+                            "Remove Item",
                             key=f"remove_{product_id}"
                         ):
                             del st.session_state.cart[product_id]
@@ -894,7 +974,7 @@ elif page == "My Cart":
                 st.caption("Total product amount")
 
                 customer = st.text_input(
-                    "Customer name",
+                    "Customer Name",
                     placeholder="Enter your name"
                 )
 
@@ -905,9 +985,11 @@ elif page == "My Cart":
                 ):
 
                     if not customer.strip():
+
                         st.error("Please enter your name.")
 
                     else:
+
                         con = get_connection()
 
                         cur = con.execute(
@@ -924,6 +1006,7 @@ elif page == "My Cart":
                         )
 
                         order_id = cur.lastrowid
+
                         con.commit()
                         con.close()
 
@@ -932,23 +1015,30 @@ elif page == "My Cart":
                         st.success(
                             f"Order #{order_id} placed successfully!"
                         )
+
                         st.rerun()
 
 
 # ==========================================
-# PAGE: SUPPORT
+# SUPPORT PAGE
 # ==========================================
 
 elif page == "Support":
 
-    st.markdown('<div class="section-title">💬 Customer Support</div>',
-                unsafe_allow_html=True)
-    st.markdown('<div class="section-subtitle">We are here to help you with your shopping experience.</div>',
-                unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-title">💬 Customer Support</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="section-subtitle">We are here to help you with your shopping experience.</div>',
+        unsafe_allow_html=True
+    )
 
     col1, col2, col3 = st.columns(3)
 
     with col1:
+
         st.markdown("""
         <div class="metric-card">
             <h2>📦</h2>
@@ -958,6 +1048,7 @@ elif page == "Support":
         """, unsafe_allow_html=True)
 
     with col2:
+
         st.markdown("""
         <div class="metric-card">
             <h2>↩️</h2>
@@ -967,6 +1058,7 @@ elif page == "Support":
         """, unsafe_allow_html=True)
 
     with col3:
+
         st.markdown("""
         <div class="metric-card">
             <h2>💬</h2>
@@ -975,12 +1067,19 @@ elif page == "Support":
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown("### Send us a support request")
+    st.markdown("### Send Us a Support Request")
 
     with st.form("support_form"):
 
-        name = st.text_input("Your Name", placeholder="Enter your full name")
-        email = st.text_input("Your Email", placeholder="example@email.com")
+        name = st.text_input(
+            "Your Name",
+            placeholder="Enter your full name"
+        )
+
+        email = st.text_input(
+            "Your Email",
+            placeholder="example@email.com"
+        )
 
         topic = st.selectbox(
             "Support Topic",
@@ -1011,12 +1110,15 @@ elif page == "Support":
                 email.strip(),
                 message.strip()
             ]):
+
                 st.error("Please complete all fields.")
 
             elif "@" not in email or "." not in email:
+
                 st.error("Please enter a valid email address.")
 
             else:
+
                 con = get_connection()
 
                 cur = con.execute(
@@ -1034,6 +1136,7 @@ elif page == "Support":
                 )
 
                 ticket_id = cur.lastrowid
+
                 con.commit()
                 con.close()
 
