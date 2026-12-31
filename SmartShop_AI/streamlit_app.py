@@ -758,6 +758,7 @@ elif page == "Shop":
                     display_product_card(product, "shop")
 
 
+
 # ==========================================
 # AI ASSISTANT PAGE
 # ==========================================
@@ -772,112 +773,143 @@ elif page == "AI Assistant":
     </div>
     """, unsafe_allow_html=True)
 
-    with st.container(border=True):
+    # RESPONSE FUNCTION
+    def get_ai_response(message):
 
-        st.markdown("### 💡 Suggested Questions")
-        st.caption("Select a question to start a conversation.")
+        msg = message.lower()
 
-        suggestions = [
-            "Recommend a product",
-            "What headphones do you have?",
-            "Tell me about returns",
-            "How can I track my order?"
-        ]
+        if "return" in msg or "refund" in msg:
+            return (
+                "Our return window is 14 days from delivery. "
+                "Please submit a support ticket with your order details."
+            )
 
-        suggestion_cols = st.columns(2)
+        elif "order" in msg or "track" in msg or "delivery" in msg:
+            return (
+                "For order assistance, please submit a support ticket "
+                "under Order & Delivery."
+            )
 
-        for i, suggestion in enumerate(suggestions):
+        elif "recommend" in msg or "suggest" in msg:
+            return (
+                "Here are some recommendations:\n\n"
+                "🎧 Wireless Headphones - PKR 7,999\n\n"
+                "⌚ Smart Watch - PKR 11,999\n\n"
+                "🔊 Bluetooth Speaker - PKR 3,999\n\n"
+                "🎒 Everyday Backpack - PKR 4,499"
+            )
 
-            with suggestion_cols[i % 2]:
+        elif "headphone" in msg:
+            return "Wireless Headphones are available for PKR 7,999."
 
-                if st.button(
-                    suggestion,
-                    key=f"suggestion_{i}",
-                    use_container_width=True
-                ):
-                    st.session_state.chat.append(("user", suggestion))
-                    st.rerun()
+        elif "watch" in msg:
+            return "Our Smart Watch is available for PKR 11,999."
+
+        elif "backpack" in msg or "bag" in msg:
+            return "Our Everyday Backpack is available for PKR 4,499."
+
+        elif "speaker" in msg:
+            return "Our Bluetooth Speaker is available for PKR 3,999."
+
+        elif "lamp" in msg:
+            return "Our Desk Lamp is available for PKR 2,700."
+
+        elif "mug" in msg:
+            return "Our Travel Mug is available for PKR 1,875."
+
+        elif "price" in msg or "product" in msg:
+            return (
+                "You can explore all six products in the Shop section. "
+                "Use the category filter to find products easily."
+            )
+
+        elif "hello" in msg or "hi" in msg:
+            return (
+                "Hello! 👋 Welcome to SmartShop AI. "
+                "How can I help you with your shopping today?"
+            )
+
+        else:
+            return (
+                "Thanks for your question! I can help with product "
+                "information, prices, recommendations, orders, "
+                "delivery and returns."
+            )
+
+    # SUGGESTED QUESTIONS
+    st.markdown("### 💡 Suggested Questions")
+    st.caption("Click any question to get an instant answer.")
+
+    suggestions = [
+        "Recommend a product",
+        "What headphones do you have?",
+        "Tell me about returns",
+        "How can I track my order?"
+    ]
+
+    suggestion_cols = st.columns(2)
+
+    for i, suggestion in enumerate(suggestions):
+
+        with suggestion_cols[i % 2]:
+
+            if st.button(
+                suggestion,
+                key=f"suggestion_{i}",
+                use_container_width=True
+            ):
+
+                answer = get_ai_response(suggestion)
+
+                st.session_state.chat.append(
+                    ("user", suggestion)
+                )
+
+                st.session_state.chat.append(
+                    ("assistant", answer)
+                )
+
+                st.rerun()
+
+    st.divider()
+
+    # DISPLAY CHAT HISTORY
+    st.markdown("### 💬 Conversation")
+
+    if not st.session_state.chat:
+
+        st.info(
+            "Welcome to SmartShop AI! Select a suggested question "
+            "or type your own question below."
+        )
 
     for role, message in st.session_state.chat:
 
         with st.chat_message(role):
             st.write(message)
 
+    # CUSTOM QUESTION INPUT
     prompt = st.chat_input("Ask SmartShop AI something...")
 
     if prompt:
 
-        st.session_state.chat.append(("user", prompt))
+        answer = get_ai_response(prompt)
 
-        msg = prompt.lower()
+        st.session_state.chat.append(
+            ("user", prompt)
+        )
 
-        if "return" in msg or "refund" in msg:
+        st.session_state.chat.append(
+            ("assistant", answer)
+        )
 
-            answer = (
-                "Our return window is 14 days from delivery. "
-                "Please submit a support ticket with your order details."
-            )
-
-        elif "order" in msg or "track" in msg or "delivery" in msg:
-
-            answer = (
-                "For order assistance, please submit a support "
-                "ticket under Order & Delivery."
-            )
-
-        elif any(word in msg for word in [
-            "recommend", "suggest", "headphone"
-        ]):
-
-            answer = (
-                "I recommend our Wireless Headphones for PKR 7,999 "
-                "or Bluetooth Speaker for PKR 3,999. "
-                "Explore both in our Shop."
-            )
-
-        elif "watch" in msg:
-
-            answer = "Our Smart Watch is available for PKR 11,999."
-
-        elif "backpack" in msg or "bag" in msg:
-
-            answer = "Our Everyday Backpack is available for PKR 4,499."
-
-        elif "speaker" in msg:
-
-            answer = "Our Bluetooth Speaker is available for PKR 3,999."
-
-        elif "lamp" in msg:
-
-            answer = "Our Desk Lamp is available for PKR 2,700."
-
-        elif "mug" in msg:
-
-            answer = "Our Travel Mug is available for PKR 1,875."
-
-        elif any(word in msg for word in [
-            "price", "product", "catalog"
-        ]):
-
-            answer = (
-                "Visit the Shop section to explore products, "
-                "search and filter by category."
-            )
-
-        else:
-
-            answer = (
-                "Welcome to SmartShop! I can help you with products, "
-                "recommendations, orders, delivery, returns and refunds. "
-                "What would you like to know?"
-            )
-
-        st.session_state.chat.append(("assistant", answer))
         st.rerun()
 
+    # CLEAR CHAT
     if st.session_state.chat:
 
-        if st.button("Clear Conversation"):
+        if st.button("🗑️ Clear Conversation"):
+
             st.session_state.chat = []
             st.rerun()
 
