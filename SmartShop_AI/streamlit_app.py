@@ -143,12 +143,9 @@ def product_image(product):
     image_path = IMAGE_DIR / product["image"]
 
     if image_path.exists():
-        st.image(
-            str(image_path),
-            use_container_width=True
-        )
+        st.image(str(image_path), use_container_width=True)
     else:
-        st.warning("Product image not found.")
+        st.warning(f"Image not found: {product['image']}")
 
 
 # ==========================================
@@ -273,17 +270,26 @@ html, body, [class*="css"] {
     line-height: 1.7;
 }
 
-/* PRODUCT IMAGES */
+/* PRODUCT IMAGES - FULL IMAGE, NO CROPPING */
 
 [data-testid="stImage"] {
     width: 100%;
+    height: 200px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
 }
 
 [data-testid="stImage"] img {
     width: 100%;
-    height: 220px;
-    object-fit: cover;
+    height: 200px;
+    object-fit: contain !important;
+    object-position: center center;
     border-radius: 12px;
+    background: #ffffff;
 }
 
 /* PRODUCT TEXT */
@@ -315,7 +321,7 @@ html, body, [class*="css"] {
     min-height: 30px;
 }
 
-/* PRODUCT ROWS */
+/* PRODUCT CARDS */
 
 [data-testid="column"] {
     min-width: 0;
@@ -347,7 +353,7 @@ html, body, [class*="css"] {
     color: #2467b7;
 }
 
-/* OTHER CARDS */
+/* METRIC CARDS */
 
 .metric-card {
     background: white;
@@ -424,6 +430,10 @@ hr {
 
     .hero h1 {
         font-size: 30px;
+    }
+
+    [data-testid="stImage"] {
+        height: 180px;
     }
 
     [data-testid="stImage"] img {
@@ -638,15 +648,11 @@ if page == "Home":
         unsafe_allow_html=True
     )
 
-    # Three products per row
-    for start in range(0, 3, 3):
+    cols = st.columns(3, gap="medium")
 
-        cols = st.columns(3, gap="medium")
-
-        for col, product in zip(cols, PRODUCTS[start:start + 3]):
-
-            with col:
-                display_product_card(product, "home")
+    for col, product in zip(cols, PRODUCTS[:3]):
+        with col:
+            display_product_card(product, "home")
 
     st.markdown("""
     <div class="info-panel">
@@ -741,7 +747,6 @@ elif page == "Shop":
 
     else:
 
-        # IMPORTANT: Start a new row after every three products.
         for start in range(0, len(filtered), 3):
 
             row_products = filtered[start:start + 3]
