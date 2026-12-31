@@ -122,22 +122,41 @@ if "chat" not in st.session_state:
 if "page_nav" not in st.session_state:
     st.session_state.page_nav = "Home"
 
+if "next_page" not in st.session_state:
+    st.session_state.next_page = None
+
 if "shop_category" not in st.session_state:
     st.session_state.shop_category = "All"
 
 
+# ==========================================
+# NAVIGATION FUNCTION
+# ==========================================
+
 def navigate(page):
     st.session_state.next_page = page
 
+
+# ==========================================
+# ADD TO CART
+# ==========================================
 
 def add_to_cart(product_id, quantity=1):
     current = st.session_state.cart.get(product_id, 0)
     st.session_state.cart[product_id] = min(20, current + quantity)
 
 
+# ==========================================
+# PRICE FORMAT
+# ==========================================
+
 def money(amount):
     return f"PKR {amount:,.0f}"
 
+
+# ==========================================
+# PRODUCT IMAGE
+# ==========================================
 
 def product_image(product):
     image_path = IMAGE_DIR / product["image"]
