@@ -127,7 +127,7 @@ if "shop_category" not in st.session_state:
 
 
 def navigate(page):
-    st.session_state.page_nav = page
+    st.session_state.next_page = page
 
 
 def add_to_cart(product_id, quantity=1):
@@ -511,6 +511,25 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
+    # ==========================================
+    # NAVIGATION FIX
+    # ==========================================
+
+    if "next_page" not in st.session_state:
+        st.session_state.next_page = None
+
+    if "page_nav" not in st.session_state:
+        st.session_state.page_nav = "Home"
+
+    # Apply navigation before creating the radio widget
+    if st.session_state.next_page is not None:
+        st.session_state.page_nav = st.session_state.next_page
+        st.session_state.next_page = None
+
+    # ==========================================
+    # MAIN NAVIGATION
+    # ==========================================
+
     page = st.radio(
         "Navigation",
         ["Home", "Shop", "AI Assistant", "My Cart", "Support"],
@@ -526,6 +545,10 @@ with st.sidebar:
     )
 
     st.divider()
+
+    # ==========================================
+    # SHOPPING INFORMATION
+    # ==========================================
 
     st.markdown(
         '<div class="sidebar-label">YOUR SHOPPING</div>',
@@ -545,6 +568,10 @@ with st.sidebar:
         unsafe_allow_html=True
     )
 
+    # ==========================================
+    # CUSTOMER SUPPORT
+    # ==========================================
+
     st.markdown(
         '<div class="sidebar-label">CUSTOMER CARE</div>',
         unsafe_allow_html=True
@@ -553,6 +580,10 @@ with st.sidebar:
     if st.button("💬 Contact Support", use_container_width=True):
         navigate("Support")
         st.rerun()
+
+    # ==========================================
+    # FOOTER
+    # ==========================================
 
     st.markdown(
         '<div style="color:#91a8ce;font-size:11px;margin-top:35px;">© 2026 SMARTSHOP AI</div>',
