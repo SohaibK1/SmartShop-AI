@@ -945,6 +945,7 @@ elif page == "AI Assistant":
             st.rerun()
 
 
+
 # ==========================================
 # MY CART PAGE
 # ==========================================
@@ -964,7 +965,6 @@ elif page == "My Cart":
     if not st.session_state.cart:
 
         with st.container(border=True):
-
             st.markdown("## 🛍️ Your cart is empty")
             st.write("You haven't added any products yet.")
 
@@ -1019,9 +1019,14 @@ elif page == "My Cart":
 
                         if st.button(
                             "Remove Item",
-                            key=f"remove_{product_id}"
+                            key=f"remove_{product_id}",
+                            use_container_width=True
                         ):
                             del st.session_state.cart[product_id]
+
+                            # Keep the user on My Cart
+                            st.session_state.next_page = "My Cart"
+
                             st.rerun()
 
                 order_items.append(f"{product['name']} x{quantity}")
@@ -1085,6 +1090,7 @@ elif page == "My Cart":
                         )
 
                         st.rerun()
+
 
 
 # ==========================================
